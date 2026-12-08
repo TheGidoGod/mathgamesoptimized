@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu</title>
+<style>
+/* Written for old browsers (works back to Chrome ~30): no CSS variables, grid, fetch or arrow functions. */
+*{box-sizing:border-box}
+html{background:#f5f4f0}
+body{margin:0;min-height:100vh;color:#1c1b19;background:#f5f4f0 radial-gradient(ellipse 900px 400px at 10% -10%,rgba(79,70,229,.14),rgba(79,70,229,0)) no-repeat;
+  font:16px/1.5 Tahoma,Arial,sans-serif}
+.dark,.dark body{background-color:#121214}
+.dark body{color:#f1f0ee;background-image:radial-gradient(ellipse 900px 400px at 10% -10%,rgba(129,140,248,.14),rgba(129,140,248,0))}
+.wrap{max-width:1040px;margin:0 auto;padding:56px 24px 80px}
+header{margin-bottom:28px}
+h1{margin:0;font-size:40px;letter-spacing:-1px;line-height:1.1}
+.sub{margin:6px 0 0;color:#6f6c66}.dark .sub{color:#9b98a1}
+.tools{display:flex;align-items:center;margin-bottom:8px}
+.search{flex:1;display:flex;align-items:center;background:#fff;border:1px solid #e4e1da;border-radius:14px;padding:0 14px}
+.dark .search{background:#1b1b1f;border-color:#2b2b31}
+.search:focus-within{border-color:#4f46e5}.dark .search:focus-within{border-color:#818cf8}
+.search svg{width:18px;height:18px;color:#6f6c66;flex:none;margin-right:10px}
+.search input{flex:1;border:0;outline:0;background:transparent;color:inherit;font:inherit;padding:13px 0;min-width:0}
+.btn{margin-left:10px;background:#fff;color:inherit;border:1px solid #e4e1da;border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}
+.dark .btn{background:#1b1b1f;border-color:#2b2b31}
+.btn:hover{border-color:#4f46e5}.dark .btn:hover{border-color:#818cf8}
+h2{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6f6c66;margin:36px 0 14px}.dark h2{color:#9b98a1}
+.grid{display:flex;flex-wrap:wrap;margin:-7px}
+.card{display:flex;align-items:flex-start;text-decoration:none;color:inherit;background:#fff;border:1px solid #e4e1da;border-radius:18px;padding:16px;
+  width:calc(33.333% - 14px);margin:7px}
+.dark .card{background:#1b1b1f;border-color:#2b2b31}
+.card:hover,.card:focus{border-color:#4f46e5;outline:0}.dark .card:hover,.dark .card:focus{border-color:#818cf8}
+.ico{flex:none;width:44px;height:44px;border-radius:12px;margin-right:14px;text-align:center;line-height:44px;font-size:20px;font-weight:700;color:#fff;
+  background:#4f46e5;background:linear-gradient(135deg,#4f46e5,#c026d3)}
+.dark .ico{background:linear-gradient(135deg,#818cf8,#e879f9)}
+.txt{min-width:0}
+.card b{display:block;font-size:16px}
+.card span{display:block;color:#6f6c66;font-size:14px;margin-top:2px}.dark .card span{color:#9b98a1}
+.empty,.drop{text-align:center;color:#6f6c66;padding:48px 20px;border:2px dashed #e4e1da;border-radius:18px;margin-top:24px}
+.dark .empty,.dark .drop{border-color:#2b2b31;color:#9b98a1}
+.drop.over{border-color:#4f46e5}
+.drop code{background:#fff;border:1px solid #e4e1da;border-radius:6px;padding:1px 6px}.dark .drop code{background:#1b1b1f;border-color:#2b2b31}
+[hidden]{display:none!important}
+.mo{display:inline-block;vertical-align:middle;width:14px;height:14px;border:2px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+@media(max-width:820px){.card{width:calc(50% - 14px)}}
+@media(max-width:520px){.card{width:100%;margin-left:7px;margin-right:7px}.wrap{padding:32px 14px 60px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Menu</h1>
+    <p class="sub" id="subtitle"></p>
+  </header>
+
+  <div class="tools">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search pages..." autocomplete="off">
+    </label>
+    <button class="btn" id="theme" title="Toggle theme" aria-label="Toggle theme"><span class="mo"></span></button>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="drop" id="drop" hidden>
+    <p><b>Couldn&rsquo;t read <code>menu.txt</code> automatically.</b></p>
+    <p>Browsers block this when a page is opened straight from disk.<br>
+       Drop your <code>menu.txt</code> here, or <label style="color:#4f46e5;cursor:pointer;text-decoration:underline">choose the file<input id="file" type="file" accept=".txt,text/plain" hidden></label>.<br>
+       Or serve the folder: <code>python -m http.server</code></p>
+  </div>
+  <div class="empty" id="empty" hidden>No pages match.</div>
+</div>
+
+<script>
+(function () {
+  var CONFIG_FILE = "menu.txt";
+  var $ = function (id) { return document.getElementById(id); };
+  var data = { title: "Menu", subtitle: "", sections: [] };
+
+  /* Emoji icons: very old Windows has no emoji font and shows empty boxes, so fall back to the first letter. */
+  var cx = document.createElement("canvas").getContext && document.createElement("canvas").getContext("2d");
+  function hasGlyph(ch) {
+    if (!cx) return true;
+    try { cx.font = "20px Tahoma,Arial,sans-serif"; return cx.measureText(ch).width !== cx.measureText("\uDBFF\uDFFF").width; }
+    catch (e) { return true; }
+  }
+
+  function parse(text) {
+    var d = { title: "Menu", subtitle: "", sections: [] };
+    var cur = { name: "", items: [] };
+    d.sections.push(cur);
+    var lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+    for (var n = 0; n < lines.length; n++) {
+      var line = lines[n].replace(/^\s+|\s+$/g, "");
+      if (!line || line.charAt(0) === "#" && line.charAt(1) !== "#") continue;
+      if (line.charAt(0) === "@") {
+        var m = line.match(/^@(\w+)\s*=\s*(.*)$/);
+        if (m && (m[1] === "title" || m[1] === "subtitle")) d[m[1]] = m[2];
+        continue;
+      }
+      if (line.indexOf("##") === 0) {
+        cur = { name: line.replace(/^#+\s*/, ""), items: [] };
+        d.sections.push(cur);
+        continue;
+      }
+      var p = line.split("|").map(function (s) { return s.replace(/^\s+|\s+$/g, ""); });
+      if (!p[0] || !p[1]) continue;
+      cur.items.push({ name: p[0], url: p[1], desc: p[2] || "", icon: p[3] || "" });
+    }
+    d.sections = d.sections.filter(function (s) { return s.items.length; });
+    return d;
+  }
+
+  function render() {
+    var term = $("q").value.replace(/^\s+|\s+$/g, "").toLowerCase();
+    var out = $("out");
+    out.innerHTML = "";
+    var shown = 0;
+    data.sections.forEach(function (s) {
+      var items = s.items.filter(function (i) {
+        return !term || (i.name + " " + i.desc + " " + s.name).toLowerCase().indexOf(term) > -1;
+      });
+      if (!items.length) return;
+      if (s.name) { var h = document.createElement("h2"); h.textContent = s.name; out.appendChild(h); }
+      var g = document.createElement("div"); g.className = "grid";
+      items.forEach(function (i) {
+        var a = document.createElement("a");
+        a.className = "card";
+        a.href = /^\s*javascript:/i.test(i.url) ? "#" : i.url;
+        a.target = "_blank"; a.rel = "noopener";
+        var ico = document.createElement("div"); ico.className = "ico";
+        ico.textContent = (i.icon && hasGlyph(i.icon)) ? i.icon : i.name.charAt(0).toUpperCase();
+        var box = document.createElement("div"); box.className = "txt";
+        var b = document.createElement("b"); b.textContent = i.name; box.appendChild(b);
+        if (i.desc) { var sp = document.createElement("span"); sp.textContent = i.desc; box.appendChild(sp); }
+        a.appendChild(ico); a.appendChild(box); g.appendChild(a); shown++;
+      });
+      out.appendChild(g);
+    });
+    $("empty").hidden = shown > 0 || !data.sections.length;
+  }
+
+  function apply(text) {
+    data = parse(text);
+    $("title").textContent = data.title;
+    $("subtitle").textContent = data.subtitle;
+    document.title = data.title;
+    $("drop").hidden = true;
+    render();
+  }
+
+  function load() {
+    var x = new XMLHttpRequest();
+    x.open("GET", CONFIG_FILE + "?t=" + new Date().getTime(), true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if ((x.status >= 200 && x.status < 300) || (x.status === 0 && x.responseText)) apply(x.responseText);
+      else $("drop").hidden = false;
+    };
+    x.onerror = function () { $("drop").hidden = false; };
+    try { x.send(); } catch (e) { $("drop").hidden = false; }
+  }
+
+  function readFile(f) {
+    if (!f) return;
+    if (window.FileReader) { var r = new FileReader(); r.onload = function () { apply(r.result); }; r.readAsText(f); }
+  }
+  $("file").onchange = function (e) { readFile(e.target.files[0]); };
+  var drop = $("drop");
+  ["dragover", "dragenter"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); drop.className = "drop over"; }); });
+  document.addEventListener("dragleave", function () { drop.className = "drop"; });
+  document.addEventListener("drop", function (e) { e.preventDefault(); drop.className = "drop"; readFile(e.dataTransfer.files[0]); });
+
+  $("q").addEventListener("input", render);
+
+  var root = document.documentElement;
+  function setDark(on) { root.className = on ? "dark" : ""; try { localStorage.setItem("menu-theme", on ? "dark" : "light"); } catch (e) {} }
+  var saved = null; try { saved = localStorage.getItem("menu-theme"); } catch (e) {}
+  setDark(saved ? saved === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
+  $("theme").onclick = function () { setDark(root.className.indexOf("dark") < 0); };
+  load();
+})();
+</script>
+</body>
+</html>

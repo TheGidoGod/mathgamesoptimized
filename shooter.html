@@ -2,91 +2,63 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Math Shooter 3D (optimised)</title>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Teko:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--hot:#ff9f1c;--red:#ff3b30;--ice:#eaf6ff}
-html,body{margin:0;height:100%;overflow:hidden;background:#05070c;font-family:Rajdhani,'Arial Narrow',sans-serif;font-weight:700;color:var(--ice);user-select:none}
+:root{--hot:#ffb020;--ice:#eef3f8;--dim:#93a1b2;--ink:#0a0e14;--glass:#0a0e14c7;--line:#ffffff1f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);font-family:Rajdhani,'Arial Narrow',sans-serif;font-weight:700;color:var(--ice);user-select:none}
 canvas{display:block}
-.hud{position:fixed;pointer-events:none;text-shadow:0 1px 4px #000}
-#radar{top:16px;left:16px;border-radius:50%;background:#0009;border:2px solid #fff5}
-#stats{top:12px;left:50%;transform:translateX(-50%);font-size:20px;padding:4px 28px;background:linear-gradient(90deg,transparent,#000b,transparent);white-space:nowrap}
-#hp{bottom:20px;left:24px;width:min(260px,36vw)}
-#num{font-size:58px;line-height:1}
-#bar{height:8px;background:#0008;transform:skewX(-30deg)}
-#fill{height:100%;background:var(--ice)}
-#answer{bottom:20px;right:24px;text-align:right;font-size:18px;border-right:5px solid var(--hot);padding-right:14px}
-#ammo{font-size:58px;line-height:1;color:var(--hot)}
-#cross{left:50%;top:50%}
-#cross i{position:absolute;background:var(--ice);width:2px;height:10px;left:-1px;top:-5px;transform:rotate(var(--r)) translateY(-11px);box-shadow:0 0 2px #000}
-#mark{left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;opacity:0;transition:opacity .25s}
-#hurt{inset:0;box-shadow:inset 0 0 160px 40px var(--red);opacity:0;transition:opacity .35s}
-#feed{top:16px;right:20px;text-align:right;font-size:18px}
-#feed div{background:linear-gradient(270deg,#000c,transparent);padding:2px 10px 2px 40px;margin-bottom:4px;border-right:3px solid var(--hot)}
-#msg{top:30%;width:100%;text-align:center;font-size:38px}
-#menu{position:fixed;inset:0;display:flex;align-items:center;background:linear-gradient(90deg,#05070cf2 30%,#05070c55)}
-#card{padding:0 7vw;width:min(400px,80vw);max-height:100vh;overflow:auto;font-size:19px;font-weight:500}
-h1{margin:0;font-size:52px;line-height:1;border-bottom:4px solid var(--hot);padding-bottom:10px}
-button{display:block;width:100%;margin:8px 0;padding:10px 18px;text-align:left;font:700 24px Rajdhani,sans-serif;background:#ffffff14;color:var(--ice);border:0;border-left:5px solid transparent;cursor:pointer}
-button:hover,button:focus-visible{background:var(--hot);color:#111;border-left-color:var(--ice);outline:0}
-input{width:100%;accent-color:var(--hot)}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000a)}
+#radar{top:18px;left:18px;border-radius:50%;background:radial-gradient(#1b2735d9,#0a0e14e6);border:2px solid var(--line);box-shadow:0 0 0 4px #0006}
+#stats{top:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:17px;letter-spacing:2px;text-transform:uppercase;padding:6px 26px;background:var(--glass);border-top:2px solid var(--hot);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%)}
+#hp,#answer{bottom:22px;background:var(--glass);padding:10px 20px;border:1px solid var(--line)}
+#hp{left:22px;width:min(270px,38vw)}
+#hp:before{content:'HEALTH';font-size:13px;letter-spacing:4px;color:var(--dim)}
+#num{font:600 60px/.95 Teko,Rajdhani,sans-serif}
+#bar{height:7px;background:#ffffff1a}
+#fill{height:100%;transition:width .25s;-webkit-mask:repeating-linear-gradient(90deg,#000 0 9%,transparent 9% 10%);mask:repeating-linear-gradient(90deg,#000 0 9%,transparent 9% 10%)}
+#answer{right:22px;min-width:200px;text-align:right;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--dim);border-bottom:3px solid var(--hot)}
+#ammo{font:600 60px/.95 Teko,Rajdhani,sans-serif;color:var(--ice);letter-spacing:2px}
+#slots{bottom:140px;right:22px;text-align:right;font-size:15px;letter-spacing:3px;text-transform:uppercase}
+#slots div{color:var(--dim);padding:2px 10px}
+#slots div.on{color:var(--ink);background:var(--hot);text-shadow:none}
+#cross{left:50%;top:50%;transition:transform .12s}
+#cross i{position:absolute;background:var(--ice);width:2px;height:9px;left:-1px;top:-4px;transform:rotate(var(--r)) translateY(-11px);box-shadow:0 0 2px #000}
+#mark{left:50%;top:50%;transform:translate(-50%,-50%);font-size:40px;opacity:0;transition:opacity .25s}
+#hurt{inset:0;box-shadow:inset 0 0 160px 40px #ff3b30;opacity:0;transition:opacity .35s}
 #scope{inset:0;display:none;background:radial-gradient(circle,transparent 34vmin,#000 35vmin)}
-#shop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#05070ce6;font-size:20px}
-#list{width:min(440px,88vw);max-height:90vh;overflow:auto}
-#opts{display:none}
-#opts h2{margin:12px 0 2px;font-size:22px;color:var(--hot);border-bottom:1px solid #fff3}
-#opts label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 0}
-#opts input[type=range]{width:45%}
-#opts input[type=checkbox]{width:20px;height:20px}
-#opts select{width:45%;background:#111a24;color:var(--ice);font:inherit;border:1px solid #fff4}
-canvas,#touch{touch-action:none;-webkit-touch-callout:none}
-html,body{-webkit-user-select:none;overscroll-behavior:none}
-button{touch-action:manipulation}
-#card,#opts,#list{max-height:100dvh!important;box-sizing:content-box}
-.onTouch,.touch .onDesk{display:none}
-.touch .onTouch{display:block}
-#touch{position:fixed;inset:0;display:none;pointer-events:none}
-#touch button,#stick{position:absolute;pointer-events:auto;touch-action:none;margin:0;padding:0;width:auto;text-align:center;border:1px solid #fff6;border-radius:12px;background:#0007;color:var(--ice)}
-#touch button:hover,#touch button:focus-visible{background:#0007;color:var(--ice);border-color:#fff6}
-#touch button:active,#touch button.on{background:var(--hot);color:#111}
-#stick{left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%}
-#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff8;pointer-events:none}
-#top{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));display:flex;gap:6px}
-#touch #top button{position:static;width:48px;height:40px;font-size:14px}
-#pad{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,50px);grid-auto-rows:44px;gap:5px}
-#touch #pad button{position:static;font-size:24px}
-#touch #fire,#touch #jump{width:74px;height:74px;border-radius:50%;font-size:18px;right:calc(182px + env(safe-area-inset-right))}
-#touch #fire{bottom:calc(14px + env(safe-area-inset-bottom));border:3px solid var(--hot)}
-#touch #jump{bottom:calc(98px + env(safe-area-inset-bottom))}
-.touch #radar{width:96px;height:96px;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left))}
-.touch #stats{top:calc(56px + env(safe-area-inset-top));font-size:14px;padding:2px 10px}
-.touch #feed{top:calc(80px + env(safe-area-inset-top));right:10px;font-size:14px}
-.touch #msg{top:28%;font-size:26px}
-.touch #hp{left:calc(148px + env(safe-area-inset-left));width:110px;bottom:calc(14px + env(safe-area-inset-bottom))}
-.touch #num,.touch #ammo{font-size:36px}
-.touch #answer{right:auto;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));text-align:center;border:0;padding:0;font-size:14px;white-space:nowrap}
-@media (orientation:portrait){
- #pad{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));grid-template-columns:repeat(6,1fr)}
- #stick{bottom:calc(114px + env(safe-area-inset-bottom))}
- #touch #fire,#touch #jump{right:16px}
- #touch #fire{bottom:calc(114px + env(safe-area-inset-bottom))}
- #touch #jump{bottom:calc(198px + env(safe-area-inset-bottom))}
- .touch #stats{top:calc(114px + env(safe-area-inset-top));width:92%;white-space:normal;text-align:center}
- .touch #feed{top:calc(160px + env(safe-area-inset-top))}
- .touch #hp{left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom))}
- .touch #answer{bottom:calc(180px + env(safe-area-inset-bottom))}
-}
-@media (max-height:520px){
- h1{font-size:32px;padding-bottom:4px}
- #card,#opts{font-size:15px!important}
- #card p{margin:6px 0}
- button{margin:4px 0;padding:6px 14px;font-size:19px}
-}
-.touch #fps{right:auto!important;bottom:auto!important;left:calc(10px + env(safe-area-inset-left));top:calc(112px + env(safe-area-inset-top))}
+#feed{top:20px;right:20px;text-align:right;font-size:16px;letter-spacing:1px}
+#feed div{background:var(--glass);padding:4px 12px;margin-bottom:5px;border-right:3px solid var(--hot)}
+#msg{top:26%;width:100%;text-align:center;font:600 44px Teko,Rajdhani,sans-serif;letter-spacing:5px;text-transform:uppercase}
+#menu,#shop{position:fixed;inset:0;display:flex;align-items:center;background:linear-gradient(100deg,#070a0ff7 0 34%,#070a0f99 60%,#070a0f33)}
+#shop{display:none;justify-content:center;background:#070a0feb}
+#card,#opts{width:min(430px,92vw);max-height:100vh;overflow:auto;padding:24px 0 24px min(7vw,80px);font-size:18px;font-weight:500;line-height:1.35}
+#opts{display:none;width:min(520px,96vw);padding-right:18px}
+h1{margin:0 0 6px;font:700 clamp(40px,8vh,66px)/.95 Teko,Rajdhani,sans-serif;letter-spacing:3px;text-transform:uppercase;text-shadow:0 4px 24px #000}
+h1:after{content:'';display:block;width:90px;height:5px;margin-top:8px;background:var(--hot)}
+#card p{color:var(--dim)}
+h2{margin:14px 0 4px;font-size:14px;letter-spacing:5px;text-transform:uppercase;color:var(--hot)}
+button{display:block;width:100%;margin:7px 0;padding:11px 18px;text-align:left;font:700 20px Rajdhani,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--ice);background:#ffffff0f;border:1px solid var(--line);cursor:pointer;clip-path:polygon(0 0,100% 0,100% 70%,calc(100% - 12px) 100%,0 100%);transition:background .15s,padding .15s}
+button:hover:enabled,button:focus-visible{background:#ffffff26;border-color:var(--hot);padding-left:26px;outline:0}
+button:disabled{cursor:default}
+#play,#levels button[style*=background]{color:var(--ink)}
+#play{background:var(--hot)!important}
+#levels button{text-align:center;padding:8px 0;font-size:16px}
+#list{width:min(520px,92vw);max-height:92vh;overflow:auto}
+#list button span{display:block;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--dim)}
+#list button b{float:right;color:var(--hot);font-size:15px}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;margin-bottom:3px;background:#ffffff0a}
+input[type=range]{width:45%;accent-color:var(--hot)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
+select{width:45%;background:#141b25;color:var(--ice);font:inherit;border:1px solid var(--line);padding:3px}
 </style>
 </head>
 <body>
+<div id="vig"></div>
+<div id="slots" class="hud"></div>
 <div id="hurt" class="hud"></div>
 <canvas id="radar" class="hud" width="140" height="140"></canvas>
 <div id="stats" class="hud"></div>
@@ -97,20 +69,12 @@ button{touch-action:manipulation}
 <div id="mark" class="hud">✕</div>
 <div id="msg" class="hud"></div>
 <div id="scope" class="hud"></div>
-<div id="touch">
-<div id="stick"><div id="knob"></div></div>
-<div id="top"><button id="tZoom">Zoom</button><button id="tSwap">Gun</button><button id="tShop">Shop</button><button id="tPause">II</button></div>
-<button id="jump">Jump</button><button id="fire">FIRE</button>
-<div id="pad"></div>
-</div>
 <div id="shop"><div id="list"></div></div>
 <div id="fade" style="position:fixed;inset:0;background:#cff;opacity:0;transition:opacity .45s;pointer-events:none"></div>
-<div id="menu"><div id="opts" class="panel" style="padding:0 7vw;width:min(420px,80vw);max-height:100vh;overflow:auto;font-size:19px"><h1>Settings</h1><h2>Controls</h2><label>Mouse sensitivity<input id="sens" type="range" min="1" max="6" step="0.5" value="2.5"></label><label>Invert mouse up/down<input id="invert" type="checkbox"></label><h2>Game</h2><label>Difficulty<select id="diff"><option value="0.5">Easy</option><option value="1" selected>Medium</option><option value="1.8">Hard</option></select></label><label>Time of day<select id="sky"><option value="cycle" selected>Day and night cycle</option><option value="day">Always day</option><option value="night">Always night</option></select></label><h2>Video</h2><label>Field of view<input id="fov" type="range" min="60" max="100" step="5" value="75"></label><label>Sharpness<input id="res" type="range" min="0.5" max="1.5" step="0.25" value="1"></label><label>Shadows<input id="shadows" type="checkbox" checked></label><h2>Screen</h2><label>Radar<input id="showRadar" type="checkbox" checked></label><label>Crosshair colour<select id="colour"><option value="#eaf6ff" selected>White</option><option value="#39ff6a">Green</option><option value="#ff9f1c">Orange</option><option value="#ff4fd8">Pink</option></select></label><button id="defaults">Reset to defaults</button><button id="back">Back</button></div><div id="card" class="panel">
+<div id="menu"><div id="opts" class="panel"><h1>Settings</h1><h2>Controls</h2><label>Mouse sensitivity<input id="sens" type="range" min="1" max="6" step="0.5" value="2.5"></label><label>Invert mouse up/down<input id="invert" type="checkbox"></label><h2>Game</h2><label>Difficulty<select id="diff"><option value="0.5">Easy</option><option value="1" selected>Medium</option><option value="1.8">Hard</option></select></label><label>Time of day<select id="sky"><option value="cycle" selected>Day and night cycle</option><option value="day">Always day</option><option value="night">Always night</option></select></label><h2>Video</h2><label>Field of view<input id="fov" type="range" min="60" max="100" step="5" value="75"></label><label>Sharpness<input id="res" type="range" min="0.5" max="1.5" step="0.25" value="1"></label><label>Shadows<input id="shadows" type="checkbox" checked></label><h2>Audio</h2><label>Sound effects<input id="sound" type="checkbox" checked></label><h2>Screen</h2><label>Radar<input id="showRadar" type="checkbox" checked></label><label>Crosshair colour<select id="colour"><option value="#eaf6ff" selected>White</option><option value="#39ff6a">Green</option><option value="#ff9f1c">Orange</option><option value="#ff4fd8">Pink</option></select></label><button id="defaults">Reset to defaults</button><button id="back">Back</button></div><div id="card" class="panel">
   <h1 id="title">Math Shooter 3D</h1>
-  <p class="onDesk">Clear 5 levels to win. Aim, type the answer, then click or press Enter.<br>
+  <p>Clear 5 levels to win. Aim, type the answer, then click or press Enter.<br>
   Move with WASD or the arrow keys.<br>Hold right-click (or press Z) to zoom, scroll to adjust. B opens the shop, Q swaps guns. Space jumps. Backspace erases. P or Esc pauses.</p>
-  <p class="onTouch">Clear 5 levels to win. Aim, type the answer on the keypad, then tap FIRE.<br>
-  Left stick moves. Drag the screen (or the FIRE button) to aim.</p>
   <button id="resumeSave" hidden></button>
   <div id="levels" style="display:flex;gap:6px"><button data-d="0.5">Easy</button><button data-d="1">Medium</button><button data-d="1.8">Hard</button></div>
   <button id="play">Play</button>
@@ -299,7 +263,7 @@ function label(text){
     if (ch === '÷') for (const dy of [-0.3,0.3]) { g.beginPath(); g.arc(0, dy*size, size*0.12, 0, 7); g.fill(); }
     g.restore();
   });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false}));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false, toneMapped:false}));
   s.scale.set(3.4,0.9,1); s.position.y = 2.6;
   return s;
 }
@@ -575,7 +539,7 @@ function warp(){
   setTimeout(() => { loadLevel(); hud(); $('fade').style.opacity = 0; warping = false; }, 500);
 }
 function finish(title){
-  running = false; over = true; releaseTouch();
+  running = false; over = true;
   document.exitPointerLock();
   $('title').textContent = title;
   $('title').style.color = title.startsWith('You won') ? '#ffd84d' : '#ff3b30';
@@ -615,14 +579,16 @@ function radar(){
 }
 function hud(){
   const h = Math.max(0, Math.ceil(hp));
-  if (hp < lastHp) flashEl($('hurt'));
+  if (hp < lastHp) { flashEl($('hurt')); sfx('hurt'); }
   lastHp = hp;
-  $('stats').textContent = touch ? `L${wave}/${WIN_LEVEL} · Foes ${enemies.length} · Coins ${coins} · ${GUNS[using].name}` : `Level ${wave}/${WIN_LEVEL}  |  ${light < 0.45 ? 'Night' : 'Day'}  |  Hostiles ${enemies.length}  |  Kills ${kills}  |  Coins ${coins}  |  ${GUNS[using].name}`;
+  $('stats').textContent = `Level ${wave}/${WIN_LEVEL}  |  ${light < 0.45 ? 'Night' : 'Day'}  |  Hostiles ${enemies.length}  |  Kills ${kills}  |  Coins ${coins}  |  ${GUNS[using].name}`;
   $('num').textContent = h;
   $('num').style.color = $('fill').style.background = h > 30 ? '#eaf6ff' : '#ff3b30';
   $('fill').style.width = h + '%';
   $('ammo').textContent = ammo || '—';
   radar();
+  const list = owned.map(i => `<div class="${i === using ? 'on' : ''}">${GUNS[i].name}</div>`).join('');
+  if (list !== slotText) $('slots').innerHTML = slotText = list;
 }
 
 const ray = new THREE.Raycaster();
@@ -632,7 +598,6 @@ const GUNS = [
   {name:'Blaster', cost:10, zoom:3, color:0xb06a20, note:'Also takes out enemies near your target', splash:7},
   {name:'Railgun', cost:16, zoom:5, color:0x2f6d9d, note:'Shoots through walls', pierce:true}
 ];
-let touch = false, joy = {x:0, y:0}, padsShown = false, zoomShown = false;
 let coins = 0, kills = 0, owned = [0], using = 0, zooming = false, zoom = 2, shopOpen = false;
 function equip(i){
   using = i; zoom = GUNS[i].zoom;
@@ -642,13 +607,13 @@ function equip(i){
 function kill(e){
   burst(e.position.clone().add(new THREE.Vector3(0,1.4,0)));
   scene.remove(e); disposeFoe(e); enemies.splice(enemies.indexOf(e),1);
-  score += 100; coins++; kills++; feed(GUNS[using].name + ' kill  +1 coin');
+  sfx('kill'); score += 100; coins++; kills++; feed(GUNS[using].name + ' kill  +1 coin');
 }
 function shop(open){
   shopOpen = open; zooming = false;
   $('shop').style.display = open ? 'flex' : 'none';
   if (!open) { running = true; lock(); return; }
-  running = false; keys = {}; releaseTouch();
+  running = false; keys = {};
   document.exitPointerLock();
   drawShop();
 }
@@ -657,7 +622,9 @@ function drawShop(){
   list.textContent = '';
   const add = (text, action, off) => {
     const b = document.createElement('button');
-    b.textContent = text; b.disabled = off; if (off) b.style.opacity = 0.45;
+    const m = text.match(/^(.*?): (.*) \((.*)\)$/);
+    if (m) b.innerHTML = `<b>${m[3]}</b>${m[1]}<span>${m[2]}</span>`; else b.textContent = text;
+    b.disabled = off; if (off) b.style.opacity = 0.45;
     b.onclick = action; list.append(b);
   };
   const title = document.createElement('h1');
@@ -677,7 +644,7 @@ function drawShop(){
 function shoot(){
   if (!running) return;
   if (ammo === '' || ammo === '-') return say('Type an answer first!');
-  gun.position.z = -0.45; flash.visible = true; flashTime = 0.06;
+  gun.position.z = -0.42; gun.rotation.x = 0.16; sfx('shot'); $('cross').style.transform = 'scale(1.8)'; setTimeout(() => $('cross').style.transform = '', 120); flash.visible = true; flashTime = 0.06;
   scene.updateMatrixWorld();
   ray.setFromCamera(new THREE.Vector2(0,0), camera);
   let hit = ray.intersectObjects(enemies, true)[0];
@@ -696,7 +663,7 @@ function shoot(){
       kill(e);
       enemies.filter(o => o.position.distanceTo(spot) < r).forEach(kill);
     } else {
-      $('mark').style.color = '#fff'; flashEl($('mark'));
+      $('mark').style.color = '#fff'; flashEl($('mark')); sfx('wrong');
       if (GUNS[using].safe) say('WRONG ANSWER');
       else { const cost = by(2,5,10); hp -= cost; say(`WRONG ANSWER  -${cost} HP`); }
     }
@@ -708,15 +675,8 @@ function checkDead(){
   if (running && hp <= 0) finish('Game over, score ' + score);
 }
 
-// widen the view on tall screens so portrait phones can still see to the sides
-function setFov(){
-  let v = +$('fov').value;
-  if (camera.aspect < 1) v = Math.min(105, 2*Math.atan(Math.tan(v*Math.PI/360)/Math.sqrt(camera.aspect))*180/Math.PI);
-  camera.fov = v; camera.updateProjectionMatrix();
-}
-
 function applySettings(){
-  setFov();
+  camera.fov = +$('fov').value; camera.updateProjectionMatrix();
   setResolution();
   renderer.setSize(innerWidth, innerHeight);
   sun.castShadow = $('shadows').checked; renderer.shadowMap.needsUpdate = true;
@@ -728,7 +688,7 @@ function showSettings(show){
   $('opts').style.display = show ? 'block' : 'none';
   $('card').style.display = show ? 'none' : 'block';
 }
-const SETTINGS = ['sens','invert','diff','sky','fov','res','shadows','showRadar','colour'];
+const SETTINGS = ['sens','invert','diff','sky','fov','res','shadows','showRadar','colour','sound'];
 SETTINGS.forEach(id => $(id).oninput = applySettings);
 $('openSet').onclick = () => showSettings(true);
 $('back').onclick = () => showSettings(false);
@@ -757,14 +717,12 @@ $('play').onclick = () => {
 };
 $('restart').onclick = () => { over = true; $('play').onclick(); };
 function lock(){
-  if (touch) return;
   try { const p = renderer.domElement.requestPointerLock(); if (p) p.catch(()=>{}); } catch(e){}
 };
 
 function pause(){
   if (!running) return;
   running = false;
-  releaseTouch();
   keys = {};
   $('title').textContent = 'Paused';
   $('play').textContent = 'Resume';
@@ -801,14 +759,14 @@ addEventListener('mouseup', e => { if (e.button === 2) zooming = false; });
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => { if (zooming) zoom = Math.max(1.5, Math.min(GUNS[using].zoom, zoom - Math.sign(e.deltaY)*0.5)); });
 addEventListener('resize', () => {
-  camera.aspect = innerWidth/innerHeight; setFov();
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
 
 const clock = new THREE.Clock();
 const fpsEl = document.createElement('div');
 fpsEl.style.cssText = 'position:fixed;right:6px;bottom:6px;z-index:99;font:700 12px/1 Tahoma,Arial,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:4px 7px;border-radius:6px;pointer-events:none';
-fpsEl.textContent = '-- FPS'; fpsEl.id = 'fps'; document.body.appendChild(fpsEl);
+fpsEl.textContent = '-- FPS'; document.body.appendChild(fpsEl);
 let fpsN = 0, fpsT = 0, frame = 0, scale = 1;
 function setResolution(){ renderer.setPixelRatio(Math.min(devicePixelRatio, +$('res').value || 1) * scale); }
 function fpsTick(t){
@@ -827,8 +785,8 @@ function loop(){
   fpsTick(performance.now()); frame++;
   const dt = Math.min(clock.getDelta(), 0.05);
   if (running) {
-    const f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0) - joy.y, r = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0) + joy.x;
-    const y = camera.rotation.y, p = camera.position, len = Math.max(1, Math.hypot(f,r));
+    const f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0), r = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0);
+    const y = camera.rotation.y, p = camera.position, len = Math.hypot(f,r) || 1;
     move(p, (-Math.sin(y)*f + Math.cos(y)*r)/len*8*dt, (-Math.cos(y)*f - Math.sin(y)*r)/len*8*dt, 0.4, p.y-1.7);
     const ground = floorAt(p.x, p.z, p.y-1.7) + 1.7;
     if (keys.Space && vy === 0 && p.y - ground < 0.05) vy = 7;
@@ -908,72 +866,87 @@ function loop(){
   if (Math.abs(z - camera.zoom) > 0.001) { camera.zoom += (z - camera.zoom)*Math.min(1, 15*dt); camera.updateProjectionMatrix(); }
   const scoped = z > 3;
   $('scope').style.display = scoped ? 'block' : 'none'; gun.visible = !scoped;
-  const pads = touch && running;   // only touch the page when something changes
-  if (pads !== padsShown) { padsShown = pads; $('touch').style.display = pads ? 'block' : 'none'; }
-  if (zooming !== zoomShown) { zoomShown = zooming; $('tZoom').classList.toggle('on', zooming); }
+  pro(dt);
   if (running || frame % 15 === 0) renderer.render(scene, camera);   // idle while paused
 }
 camera.position.set(0,1.7,0);
-// ---- touch controls ----
-function setTouch(on){ touch = on; document.body.classList.toggle('touch', on); }
-setTouch(matchMedia('(pointer: coarse)').matches);
-addEventListener('pointerdown', e => setTouch(e.pointerType !== 'mouse'), true);
+// ---- presentation ----
+var slotText = '';
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
 
-function look(dx, dy){
-  const k = $('sens').value*2/1000/camera.zoom;
-  camera.rotation.y -= dx*k;
-  camera.rotation.x = Math.max(-1.2, Math.min(1.2, camera.rotation.x - dy*k*($('invert').checked ? -1 : 1)));
-}
-// one finger per control, so moving, aiming and firing work at the same time
-const releases = [];
-function finger(el, down, moved, up){
-  let id = null, x = 0, y = 0;
-  const release = () => { if (id === null) return; id = null; if (up) up(); };
-  releases.push(release);
-  el.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && el === renderer.domElement) return;
-    e.preventDefault();   // also stops the tap counting as a mouse click
-    if (!running || id !== null) return;
-    id = e.pointerId; x = e.clientX; y = e.clientY;
-    try { el.setPointerCapture(id); } catch(_){}
-    if (down) down(e);
-  });
-  el.addEventListener('pointermove', e => {
-    if (e.pointerId !== id) return;
-    if (moved) moved(e, e.clientX - x, e.clientY - y);
-    x = e.clientX; y = e.clientY;
-  });
-  for (const t of ['pointerup','pointercancel','lostpointercapture'])
-    el.addEventListener(t, e => { if (e.pointerId === id) release(); });
-}
-function releaseTouch(){ releases.forEach(f => f()); }
+// gradient sky with a sun
+const dome = new THREE.Mesh(new THREE.SphereGeometry(170,24,16), new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false,
+  uniforms:{horizon:{value:scene.background}, sunDir:{value:new THREE.Vector3(0,1,0)}},
+  vertexShader:'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader:`uniform vec3 horizon; uniform vec3 sunDir; varying vec3 d;
+    void main(){
+      vec3 c = mix(horizon, horizon*vec3(0.35,0.45,0.75), smoothstep(0.0,0.6,d.y));
+      float a = max(dot(d,sunDir),0.0);
+      c += vec3(1.0,0.75,0.45)*(pow(a,900.0)*1.5 + pow(a,12.0)*0.25);
+      gl_FragColor = vec4(c,1.0);
+    }`
+}));
+dome.renderOrder = -1; scene.add(dome);
 
-let b;
-const steer = e => {
-  let x = (e.clientX - b.left - b.width/2)/45, y = (e.clientY - b.top - b.height/2)/45;
-  const l = Math.max(1, Math.hypot(x,y)); joy = {x:x/l, y:y/l};
-  $('knob').style.transform = `translate(${joy.x*35}px,${joy.y*35}px)`;
-};
-finger($('stick'), e => { b = $('stick').getBoundingClientRect(); steer(e); }, steer, () => { joy = {x:0, y:0}; $('knob').style.transform = ''; });
-const aim = (e,dx,dy) => look(dx,dy);
-finger(renderer.domElement, null, aim);
-finger($('fire'), () => shoot(), aim);
-finger($('jump'), () => keys.Space = true, null, () => keys.Space = false);
-finger($('tZoom'), () => zooming = !zooming);
-finger($('tSwap'), () => { equip(owned[(owned.indexOf(using)+1) % owned.length]); hud(); });
-// shop and pause use click, so lifting the finger cannot press a button on the next screen
-$('tShop').onclick = () => { if (running) shop(true); };
-$('tPause').onclick = pause;
-for (const k of ['1','2','3','4','5','6','7','8','9','-','0','⌫']) {
-  const b = document.createElement('button'); b.textContent = k; $('pad').append(b);
-  finger(b, () => {
-    if (k === '⌫') ammo = ammo.slice(0,-1);
-    else if (k === '-') { if (ammo === '') ammo = '-'; }
-    else if (ammo.length < 5) ammo += k;
-    hud();
-  });
+// city skyline behind the arena walls (merged, so it costs very little)
+const city = [];
+for (let i=0;i<70;i++) {
+  const a = i/70*Math.PI*2, r = 52 + Math.random()*22, w = 4 + Math.random()*5, h = 8 + Math.random()*22;
+  const x = Math.cos(a)*r, z = Math.sin(a)*r;
+  city.push(box(w,h,w, i%2 ? 0x3d465e : 0x586074, x, h/2, z));
+  for (let y=3;y<h-1;y+=3) { const band = box(w+0.1,0.5,w+0.1,0,x,y,z); band.material = windows; city.push(band); }
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+bakeStatic(city);
+
+// weapon details and gloved hands, merged into one part
+const kit = new THREE.Group();
+const part = (w,h,d,c,x,y,z,rx=0) => { box(w,h,d,c,x,y,z,kit).rotation.x = rx; };
+part(0.1,0.05,0.62,0x1c1f24, 0,0.1,0);
+part(0.02,0.06,0.03,0x111111, 0,0.15,-0.28);
+part(0.07,0.04,0.03,0x111111, 0,0.14,0.27);
+part(0.09,0.22,0.11,0x22252b, 0,-0.18,-0.06,0.15);
+part(0.16,0.05,0.22,0x4a4f59, 0,-0.05,-0.18);
+part(0.03,0.02,0.16,0x111111, 0,-0.14,0.07);
+for (const [x,y,z] of [[0.04,-0.2,0.2],[-0.09,-0.13,-0.14]]) {
+  part(0.13,0.11,0.14,0x2b2f36, x,y,z);
+  part(0.14,0.13,0.45,0x3f5a3a, x*2.2,y-0.1,z+0.3,0.3);
+}
+gun.add(merge([...kit.children], personMat, true));
+
+// synthesised sound effects
+let audio = null;
+function tone(from, to, length, type, volume){
+  const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime;
+  o.type = type;
+  o.frequency.setValueAtTime(from,t); o.frequency.exponentialRampToValueAtTime(to,t+length);
+  v.gain.setValueAtTime(volume,t); v.gain.exponentialRampToValueAtTime(0.001,t+length);
+  o.connect(v); v.connect(audio.destination); o.start(t); o.stop(t+length);
+}
+function sfx(name){
+  if (!$('sound').checked) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    if (name === 'shot') { tone(220,40,0.14,'sawtooth',0.18); tone(900,90,0.06,'square',0.06); }
+    if (name === 'kill') { tone(660,660,0.08,'triangle',0.15); tone(990,1320,0.2,'triangle',0.1); }
+    if (name === 'wrong') tone(160,110,0.25,'square',0.08);
+    if (name === 'hurt') tone(110,50,0.2,'sine',0.25);
+  } catch(e){}
+}
+
+let stride = 0;
+function pro(dt){
+  dome.position.copy(camera.position);
+  dome.material.uniforms.sunDir.value.copy(sun.position).normalize();
+  const walking = running && ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k => keys[k]);
+  if (walking) stride += dt*10;
+  const sway = walking ? 1 : 0.15;
+  gun.position.x = 0.3 + Math.cos(stride*0.5)*0.012*sway;
+  gun.position.y = -0.28 + Math.sin(stride)*0.012*sway;
+  gun.rotation.x *= Math.max(0, 1 - 12*dt);
+}
 
 // ---- save data, kept in this browser ----
 function load(key){ try { return JSON.parse(localStorage.getItem(key)); } catch(e){ return null; } }

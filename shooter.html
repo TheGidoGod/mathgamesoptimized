@@ -214,6 +214,8 @@ const flash = new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6), new THREE.MeshB
 flash.visible = false; let flashTime = 0;
 flash.position.set(0,0,-0.8); gun.add(flash);
 let fx = [];
+const bulletGeo = new THREE.BoxGeometry(0.08,0.08,0.45), sparkGeo = new THREE.SphereGeometry(0.13,8,6);
+const bulletMat = new THREE.MeshBasicMaterial({color:0xffe066});
 function addFx(obj, vel, life){ scene.add(obj); fx.push({obj, vel, life}); }
 const bitGeo = new THREE.BoxGeometry(0.15,0.15,0.15);
 const bitMats = [0xffd84d,0xff6b5e,0x5ff2ff].map(c => new THREE.MeshBasicMaterial({color:c}));
@@ -273,6 +275,14 @@ const SKINS = [0xf1c9a5,0xd9a066,0xa8704a,0x7a4a2e];
 const HAIR = [0x1a1210,0x4a2e1c,0x8a6a3a,0x777777];
 const pick = list => list[rnd(0,list.length-1)];
 function stickman(){
+  const g = buildPerson(), metal = mat(0x23262c);
+  for (const [w,h,d,y,z] of [[0.1,0.13,0.4,1.62,0.76],[0.05,0.05,0.16,1.65,1.02],[0.08,0.2,0.1,1.48,0.66]]) {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), metal);
+    o.position.set(0,y,z); o.castShadow = true; g.add(o);
+  }
+  return g;
+}
+function buildPerson(){
   const g = new THREE.Group();
   const shirt = mat(pick(SHIRTS)), skin = mat(pick(SKINS)), hair = mat(pick(HAIR));
   const pants = mat(pick([0x24304a,0x333333,0x5a4a36])), shoe = mat(0x151515);
@@ -295,7 +305,8 @@ function stickman(){
     g.userData.limbs.push(p); return p;
   };
   for (const side of [-1,1]) {                                    // arms
-    const p = limb(side*0.33, 1.56, side*0.12);
+    const p = limb(side*0.33, 1.56, -side*0.42);
+    p.rotation.x = -Math.PI/2;
     add(ball(0.095), shirt, 0, 0, 0, p);
     add(tube(0.085,0.07,0.36), shirt, 0, -0.18, 0, p);
     add(tube(0.065,0.05,0.34), skin, 0, -0.52, 0, p);
@@ -804,27 +815,39 @@ function loop(){
       u.tag.visible = visible;
       if (see) u.awake = true;
       let mx = 0, mz = 0;
+      const t = clock.elapsedTime, side = Math.sin(t*0.9 + e.id) > 0 ? 1 : -1;
       if (u.awake && (d > 11 || !see)) { mx = dx/d; mz = dz/d; }
       else if (u.awake && d < 8) { mx = -dx/d; mz = -dz/d; }
+      else if (u.awake) { mx = -dz/d*side*0.8; mz = dx/d*side*0.8; }           // strafe while shooting
+      else { const a = e.id + Math.floor(t/3)*2.4; mx = Math.cos(a)*0.5; mz = Math.sin(a)*0.5; }   // patrol
       for (const o of enemies) {
         const ox = e.position.x-o.position.x, oz = e.position.z-o.position.z, od = Math.hypot(ox,oz);
         if (o !== e && od < 5) { mx += ox/(od||1); mz += oz/(od||1); }
       }
       const speed = Math.min(2.1, 1.2 + wave*0.3)*by(0.75,1,1.35)*dt;
-      if (u.roof) { mx = mz = 0; }
+      if (u.roof) {   // pace from side to side around the middle of the building
+        const target = Math.round(e.position.x/18)*18 + Math.sin(t*0.8 + e.id)*1.2;
+        const step = Math.max(-speed, Math.min(speed, target - e.position.x));
+        e.position.x += step; mx = step; mz = 0;
+      }
       else {
         if (!stuck(e.position.x + mx*speed, e.position.z)) e.position.x += mx*speed;
         if (!stuck(e.position.x, e.position.z + mz*speed)) e.position.z += mz*speed;
       }
       const swing = mx||mz ? Math.sin(clock.elapsedTime*7)*0.5 : 0;
-      u.limbs.forEach((l,i) => l.rotation.x = (i===0||i===3) ? swing : -swing);
+      u.limbs[2].rotation.x = -swing; u.limbs[3].rotation.x = swing;   // arms stay aimed
       u.cool -= dt;
       if (see && u.cool <= 0) {
         u.cool = (wave === 5 ? 4.5 : Math.max(2, 4.5 - wave*0.3)) * by(1.5,1,0.65);
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10), new THREE.MeshBasicMaterial({color:0xffa23d}));
-        ball.position.copy(e.position); ball.position.y += 1.6;
-        const v = p.clone().sub(ball.position).normalize().multiplyScalar(9);
-        scene.add(ball); fx.push({obj:ball, vel:v, life:4, hurt:true});
+        e.updateMatrixWorld(true);
+        const muzzle = e.localToWorld(new THREE.Vector3(0,1.65,1.15));
+        const bullet = new THREE.Mesh(bulletGeo, bulletMat);
+        bullet.position.copy(muzzle); bullet.lookAt(p); bullet.userData.shared = true;
+        const v = p.clone().sub(muzzle).normalize().multiplyScalar(9);
+        scene.add(bullet); fx.push({obj:bullet, vel:v, life:4, hurt:true});
+        const spark = new THREE.Mesh(sparkGeo, bulletMat);
+        spark.position.copy(muzzle); spark.userData.shared = true;
+        addFx(spark, null, 0.07);
       }
     }
     if (!enemies.length && !portal) {
